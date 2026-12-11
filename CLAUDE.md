@@ -101,3 +101,23 @@ está excluido de `tsconfig.json` a propósito.
 Bucket `report-photos`, público para lectura. Subir exige cuenta no anónima y
 solo dentro de la carpeta `{auth.uid()}/`. Las fotos se comprimen en el
 navegador a máx 1280 px, JPEG 0.8, antes de subirse.
+
+## Sesiones
+
+Explorar el radar **no exige cuenta**: la lectura de `reports` funciona con el
+rol `anon` de la publishable key. Reportar **sí** exige cuenta real — la hoja de
+login aparece al tocar "¡Enviar reporte!", nunca al entrar.
+
+El borrador (incluida la foto ya comprimida) se guarda en `sessionStorage`
+antes de abrir el login, para que nadie tenga que volver a tomar la foto.
+
+> ⚠️ En Radar Civil las **sesiones anónimas están desactivadas**
+> (`anonymous_provider_disabled`). La app lo tolera y sigue funcionando. Si se
+> activan en el dashboard, `ensureSession()` empieza a abrirlas sin cambiar nada
+> más del código.
+
+## XP
+
+El XP lo otorga el servidor, no el cliente: `sumar_xp_por_reporte()` es
+`security definer` y suma 50 XP fijos al perfil de quien llama. El nivel se
+recalcula con un trigger, así que nunca queda fuera de sync con el XP.

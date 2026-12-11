@@ -10,22 +10,33 @@ import { VisorObra } from "@/components/visor-obra";
 import { Escaneo } from "@/components/escaneo";
 import { MiniMapaCliente } from "@/components/mini-mapa-cliente";
 import { PersonajeArt } from "@/components/personaje-art";
-import { comprimirFoto, type FotoLista } from "@/lib/comprimir";
+import { BarraXp } from "@/components/barra-xp";
+import { HojaLogin } from "@/components/hoja-login";
+import { comprimirFoto } from "@/lib/comprimir";
 import { clasificarFoto } from "@/lib/clasificar";
+import { enviarReporte } from "@/lib/enviar-reporte";
+import {
+  guardarBorrador,
+  leerBorrador,
+  limpiarBorrador,
+  type Borrador,
+} from "@/lib/borrador";
 import { useUbicacion } from "@/lib/use-ubicacion";
+import { useSesion } from "@/lib/use-sesion";
 import { BARRANCA, type Coord } from "@/lib/geo";
 import { ETIQUETA_CATEGORIA } from "@/lib/reportes";
+import { XP } from "@/lib/gamificacion";
 import { leerPersonaje, type PersonajeId } from "@/lib/personajes";
+import type { Perfil } from "@/lib/perfil";
 import { haptic } from "@/lib/utils";
 
-type Paso = "foto" | "analizando" | "invalida" | "editando" | "listo";
+type Paso = "foto" | "analizando" | "invalida" | "editando" | "subiendo" | "listo";
 
 const CATEGORIAS = ["bache", "fuga", "luminaria", "basura", "grafiti", "otro"] as const;
 
 const campo =
   "w-full rounded-2xl border border-white/10 bg-superficie px-4 py-3 text-base text-texto outline-none placeholder:text-secundario focus:border-senal";
 
-/** Cada dato se revela por separado, no todos de golpe. Ver DESIGN.md §6. */
 function Revela({ i, children }: { i: number; children: React.ReactNode }) {
   const reducido = useReducedMotion();
   return (
@@ -40,13 +51,31 @@ function Revela({ i, children }: { i: number; children: React.ReactNode }) {
   );
 }
 
+/** +50 XP que sube y se desvanece. Ninguna acción termina en silencio. */
+function XpFlotante({ cantidad }: { cantidad: number }) {
+  const reducido = useReducedMotion();
+  return (
+    <motion.p
+      className="font-mono text-3xl font-bold text-senal"
+      initial={reducido ? { opacity: 1 } : { y: 20, opacity: 0, scale: 0.8 }}
+      animate={reducido ? { opacity: 1 } : { y: -28, opacity: [0, 1, 1, 0], scale: 1 }}
+      transition={{ duration: 1.8, times: [0, 0.15, 0.7, 1] }}
+    >
+      +{cantidad} XP
+    </motion.p>
+  );
+}
+
 export default function Reportar() {
   const router = useRouter();
   const [paso, setPaso] = useState<Paso>("foto");
-  const [foto, setFoto] = useState<FotoLista | null>(null);
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [personaje, setPersonaje] = useState<PersonajeId>("ingeniera");
   const [razonInvalida, setRazonInvalida] = useState("");
   const [porIA, setPorIA] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState("");
+  const [login, setLogin] = useState(false);
+  const [perfilNuevo, setPerfilNuevo] = useState<Perfil | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [categoria, setCategoria] = useState<string>("bache");
@@ -56,10 +85,33 @@ export default function Reportar() {
 
   const { estado, coord, pedir } = useUbicacion();
   const [pin, setPin] = useState<Coord | null>(null);
+  const { anonimo, user, refrescar } = useSesion(personaje);
 
   useEffect(() => setPersonaje(leerPersonaje() ?? "ingeniera"), []);
   useEffect(() => { if (estado === "inicial") pedir(); }, [estado, pedir]);
   useEffect(() => { if (coord && !pin) setPin(coord); }, [coord, pin]);
+
+  // Si veníamos a medias (login, recarga), el borrador y la foto siguen ahí.
+  useEffect(() => {
+    const b = leerBorrador();
+    if (!b) return;
+    setCategoria(b.categoria);
+    setGravedad(b.gravedad);
+    setTitulo(b.titulo);
+    setDescripcion(b.descripcion);
+    setFotoUrl(b.fotoDataUrl);
+    setPorIA(b.porIA);
+    if (b.lat !== null && b.lng !== null) setPin({ lat: b.lat, lng: b.lng });
+    setPaso("editando");
+  }, []);
+
+  function borradorActual(): Borrador {
+    return {
+      categoria, gravedad, titulo, descripcion,
+      lat: pin?.lat ?? null, lng: pin?.lng ?? null,
+      fotoDataUrl: fotoUrl ?? "", porIA,
+    };
+  }
 
   async function alElegirFoto(e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
@@ -67,7 +119,7 @@ export default function Reportar() {
     haptic();
 
     const lista = await comprimirFoto(archivo);
-    setFoto(lista);
+    setFotoUrl(lista.dataUrl);
     setPaso("analizando");
 
     const r = await clasificarFoto(lista.base64, lista.mediaType);
@@ -89,32 +141,51 @@ export default function Reportar() {
   }
 
   function otraFoto() {
-    setFoto(null);
+    limpiarBorrador();
+    setFotoUrl(null);
     setTitulo("");
     setDescripcion("");
     setPorIA(false);
+    setErrorEnvio("");
     setPaso("foto");
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  function enviar() {
-    haptic(14);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      confetti({
-        particleCount: 110,
-        spread: 75,
-        origin: { y: 0.65 },
-        colors: ["#FFD60A", "#FF6B1A", "#2EE59D", "#F5F5F0"],
-        disableForReducedMotion: true,
-      });
+  async function subir(userId: string, b: Borrador) {
+    setErrorEnvio("");
+    setPaso("subiendo");
+    try {
+      const { perfil } = await enviarReporte(b, userId);
+      limpiarBorrador();
+      setPerfilNuevo(perfil);
+      await refrescar();
+
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        confetti({
+          particleCount: 120, spread: 80, origin: { y: 0.6 },
+          colors: ["#FFD60A", "#FF6B1A", "#2EE59D", "#F5F5F0"],
+          disableForReducedMotion: true,
+        });
+      }
+      haptic(16);
+      setPaso("listo");
+    } catch (e) {
+      setErrorEnvio(e instanceof Error ? e.message : "No se pudo enviar el reporte.");
+      setPaso("editando");
     }
-    // Borrador listo en memoria; el insert real llega en la siguiente tarea.
-    console.info("[fixthis] borrador de reporte:", {
-      categoria, gravedad, titulo, descripcion,
-      lat: pin?.lat ?? null, lng: pin?.lng ?? null,
-      foto_bytes: foto?.blob.size ?? 0,
-    });
-    setPaso("listo");
+  }
+
+  function alEnviar() {
+    haptic(14);
+    const b = borradorActual();
+    // El borrador se guarda ANTES del login: nadie vuelve a tomar la foto.
+    guardarBorrador(b);
+
+    if (anonimo || !user) {
+      setLogin(true);
+      return;
+    }
+    void subir(user.id, b);
   }
 
   return (
@@ -145,9 +216,9 @@ export default function Reportar() {
             </motion.div>
           )}
 
-          {paso === "analizando" && foto && (
+          {paso === "analizando" && fotoUrl && (
             <motion.div key="analizando" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <Escaneo foto={foto.dataUrl} personaje={personaje} />
+              <Escaneo foto={fotoUrl} personaje={personaje} />
             </motion.div>
           )}
 
@@ -161,17 +232,37 @@ export default function Reportar() {
             </motion.div>
           )}
 
-          {paso === "editando" && foto && (
+          {paso === "subiendo" && (
+            <motion.div key="subiendo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex h-full flex-col items-center justify-center gap-5 text-center">
+              <motion.div className="h-40 w-28"
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}>
+                <PersonajeArt id={personaje} className="h-full w-full" />
+              </motion.div>
+              <p className="font-mono text-sm tracking-widest text-senal" role="status">
+                SUBIENDO AL RADAR…
+              </p>
+            </motion.div>
+          )}
+
+          {paso === "editando" && fotoUrl && (
             <motion.div key="editando" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="space-y-5 pb-4">
               <VisorObra>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={foto.dataUrl} alt="Foto del reporte" className="h-44 w-full object-cover" />
+                <img src={fotoUrl} alt="Foto del reporte" className="h-44 w-full object-cover" />
               </VisorObra>
 
               <p className="font-mono text-[11px] text-secundario">
                 {porIA ? "Lo llené por ti. Corrige lo que quieras." : "No pude analizarla. Llénalo tú."}
               </p>
+
+              {errorEnvio && (
+                <p role="alert" className="rounded-2xl bg-urgente/15 px-4 py-3 text-sm text-urgente">
+                  {errorEnvio}
+                </p>
+              )}
 
               <Revela i={0}>
                 <label htmlFor="cat" className="text-[11px] text-secundario">Categoría</label>
@@ -225,7 +316,7 @@ export default function Reportar() {
 
               <div className="flex gap-2 pt-1">
                 <Boton variante="superficie" tamano="medio" onClick={otraFoto}>Otra foto</Boton>
-                <Boton className="flex-1" disabled={!titulo.trim()} onClick={enviar}>
+                <Boton className="flex-1" disabled={!titulo.trim() || !pin} onClick={alEnviar}>
                   ¡Enviar reporte!
                 </Boton>
               </div>
@@ -234,14 +325,28 @@ export default function Reportar() {
 
           {paso === "listo" && (
             <motion.div key="listo" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-              className="flex h-full flex-col items-center justify-center gap-5 text-center">
-              <div className="h-40 w-28"><PersonajeArt id={personaje} className="h-full w-full" /></div>
-              <h2 className="titulo text-3xl text-resuelto">¡Borrador<br />listo!</h2>
+              className="flex h-full flex-col items-center justify-center gap-4 text-center">
+              <XpFlotante cantidad={XP.reportar} />
+
+              <motion.div className="h-40 w-28"
+                animate={{ rotate: [-4, 4, -4], y: [0, -8, 0] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>
+                <PersonajeArt id={personaje} className="h-full w-full" />
+              </motion.div>
+
+              <h2 className="titulo text-3xl text-resuelto">¡Está<br />en el radar!</h2>
               <p className="max-w-[20rem] text-sm text-secundario">
                 <span className="text-texto">{titulo}</span><br />
-                Todavía no se sube al radar — eso lo conectamos en la siguiente tarea.
+                Tus vecinos ya lo pueden apoyar.
               </p>
-              <Boton className="w-full" onClick={() => router.push("/")}>Volver al radar</Boton>
+
+              <div className="w-full pt-1">
+                <BarraXp personaje={personaje} xp={perfilNuevo?.xp ?? XP.reportar} />
+              </div>
+
+              <Boton className="w-full" onClick={() => router.push("/")}>
+                Volver al radar
+              </Boton>
             </motion.div>
           )}
         </AnimatePresence>
@@ -249,14 +354,24 @@ export default function Reportar() {
 
       {paso === "foto" && (
         <div className="px-5 pb-2">
-          <Boton className="w-full" onClick={() => inputRef.current?.click()}>
-            Tomar foto
-          </Boton>
+          <Boton className="w-full" onClick={() => inputRef.current?.click()}>Tomar foto</Boton>
         </div>
       )}
 
       <input ref={inputRef} type="file" accept="image/*" capture="environment"
         onChange={alElegirFoto} className="hidden" />
+
+      <HojaLogin
+        abierta={login}
+        personaje={personaje}
+        onCerrar={() => setLogin(false)}
+        onListo={(userId) => {
+          setLogin(false);
+          // En cuanto hay sesión, el envío sigue solo. El borrador no se perdió.
+          const b = leerBorrador() ?? borradorActual();
+          void subir(userId, b);
+        }}
+      />
     </main>
   );
 }

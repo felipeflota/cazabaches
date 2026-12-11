@@ -6,8 +6,12 @@ import { createClient } from "./client";
 let enCurso: Promise<Session | null> | null = null;
 
 /**
- * Devuelve la sesión actual. Si no hay, abre una sesión anónima.
- * Nadie tiene que registrarse para reportar un bache.
+ * Intenta abrir una sesión anónima para quien solo viene a ver el radar.
+ *
+ * No pasa nada si el proyecto tiene las sesiones anónimas apagadas: leer el
+ * radar funciona con el rol `anon` de la publishable key, porque la política
+ * de SELECT de `reports` lo permite. Reportar sí exige cuenta real, y eso lo
+ * resuelve la hoja de login al enviar.
  */
 export function ensureSession(): Promise<Session | null> {
   enCurso ??= (async () => {
@@ -18,7 +22,9 @@ export function ensureSession(): Promise<Session | null> {
 
     const { data: anon, error } = await supabase.auth.signInAnonymously();
     if (error) {
-      console.error("[fixthis] no se pudo abrir sesión anónima:", error.message);
+      if (error.code !== "anonymous_provider_disabled") {
+        console.warn("[fixthis] sin sesión anónima:", error.message);
+      }
       enCurso = null;
       return null;
     }

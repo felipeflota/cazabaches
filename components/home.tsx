@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { MapaCliente } from "@/components/mapa-cliente";
@@ -8,7 +8,8 @@ import { BarraXp } from "@/components/barra-xp";
 import { HojaDetalle } from "@/components/hoja-detalle";
 import { ToastNuevo } from "@/components/toast-nuevo";
 import { Wordmark } from "@/components/wordmark";
-import { ensureSession } from "@/lib/supabase/ensure-session";
+import { useSesion } from "@/lib/use-sesion";
+import { salir } from "@/lib/auth";
 import { useReportes } from "@/lib/use-reportes";
 import { RADIO_RADAR, coordDe, type Reporte } from "@/lib/reportes";
 import { distancia, type Coord } from "@/lib/geo";
@@ -27,10 +28,7 @@ export function Home({
   const [abierto, setAbierto] = useState<Reporte | null>(null);
   const reducido = useReducedMotion();
   const { reportes, nuevos, aviso } = useReportes(centro);
-
-  useEffect(() => {
-    void ensureSession();
-  }, []);
+  const { anonimo, perfil, refrescar } = useSesion(personaje);
 
   const cerca = useMemo(
     () => reportes.filter((r) => distancia(centro, coordDe(r)) <= RADIO_RADAR).length,
@@ -62,7 +60,15 @@ export function Home({
             {ubicacionReal ? "EN VIVO" : "CDMX"}
           </span>
         </div>
-        <BarraXp personaje={personaje} xp={0} />
+        <BarraXp
+          personaje={perfil?.character ?? personaje}
+          xp={perfil?.xp ?? 0}
+          anonimo={anonimo}
+          onSalir={async () => {
+            await salir();
+            await refrescar();
+          }}
+        />
         <p className="max-w-[22rem] text-[13px] leading-snug text-secundario">
           <span className="font-mono text-senal">{cerca}</span> problemas a menos
           de {RADIO_RADAR} m de ti. Tócalos para verlos.

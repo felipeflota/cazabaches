@@ -74,6 +74,7 @@ export default function Reportar() {
   const [razonInvalida, setRazonInvalida] = useState("");
   const [porIA, setPorIA] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState("");
+  const [errorFoto, setErrorFoto] = useState("");
   const [login, setLogin] = useState(false);
   const [perfilNuevo, setPerfilNuevo] = useState<Perfil | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -117,8 +118,18 @@ export default function Reportar() {
     const archivo = e.target.files?.[0];
     if (!archivo) return;
     haptic();
+    setErrorFoto("");
 
-    const lista = await comprimirFoto(archivo);
+    let lista;
+    try {
+      lista = await comprimirFoto(archivo);
+    } catch (err) {
+      // Sin esto, una foto que no se puede decodificar deja la pantalla muerta.
+      setErrorFoto(err instanceof Error ? err.message : "No pude leer esa foto.");
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+
     setFotoUrl(lista.dataUrl);
     setPaso("analizando");
 
@@ -213,6 +224,11 @@ export default function Reportar() {
               <p className="max-w-[20rem] text-sm text-secundario">
                 Toma la foto y yo la analizo: categoría, gravedad y descripción salen solas.
               </p>
+              {errorFoto && (
+                <p role="alert" className="w-full rounded-2xl bg-urgente/15 px-4 py-3 text-sm text-urgente">
+                  {errorFoto}
+                </p>
+              )}
             </motion.div>
           )}
 
@@ -354,12 +370,27 @@ export default function Reportar() {
 
       {paso === "foto" && (
         <div className="px-5 pb-2">
-          <Boton className="w-full" onClick={() => inputRef.current?.click()}>Tomar foto</Boton>
+          {/* Es un <label>, no un botón con .click(): Safari en iPhone no abre
+              la cámara desde un input con display:none. */}
+          <label
+            htmlFor="camara"
+            onClick={() => haptic()}
+            className="boton-maquina titulo flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-senal text-lg text-asfalto"
+          >
+            Tomar foto
+          </label>
         </div>
       )}
 
-      <input ref={inputRef} type="file" accept="image/*" capture="environment"
-        onChange={alElegirFoto} className="hidden" />
+      <input
+        id="camara"
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={alElegirFoto}
+        className="sr-only"
+      />
 
       <HojaLogin
         abierta={login}

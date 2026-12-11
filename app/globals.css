@@ -220,3 +220,43 @@ body {
     animation: none;
   }
 }
+
+/* ---- Visor de obra ---- */
+.visor__esquina {
+  position: absolute;
+  height: 28px;
+  width: 28px;
+  border-color: var(--color-senal);
+  border-style: solid;
+  border-width: 0;
+}
+.visor__esquina--tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; }
+.visor__esquina--tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; }
+.visor__esquina--bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; }
+.visor__esquina--br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; }
+
+/* Línea de escaneo que recorre la foto */
+.escaneo__linea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-senal);
+  box-shadow: 0 0 24px 6px rgb(255 214 10 / 0.65);
+  animation: escaneo 1.5s ease-in-out infinite;
+}
+@keyframes escaneo {
+  0%   { top: 0%; opacity: 0.2; }
+  50%  { top: 100%; opacity: 1; }
+  100% { top: 0%; opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .escaneo__linea { animation: none; top: 50%; }
+}
+
+/* Pin arrastrable del mini mapa */
+.mini-pin {
+  height: 40px;
+  width: 32px;
+  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.65));
+}

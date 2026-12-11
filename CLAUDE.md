@@ -84,3 +84,20 @@ npm run lint
 - **Mapa base: OpenStreetMap sin API key.** El look oscuro sale de un filtro CSS
   sobre `.leaflet-tile-pane` únicamente — nunca sobre el contenedor del mapa, o
   se teñirían los pins, el personaje y el radar.
+
+## Edge Functions
+
+- `classify-report` — recibe `{ image_base64, media_type }`, llama a Claude
+  (`claude-haiku-4-5`) con la imagen y **tool use** para forzar el JSON de
+  salida. La `ANTHROPIC_API_KEY` vive como secret de Supabase; **nunca** en el
+  repo ni en código de cliente. Si tarda más de 8 s, la app sigue con llenado
+  manual — nadie espera parado en la calle.
+
+El código de las functions es **Deno**, no del bundle de Next: `supabase/functions`
+está excluido de `tsconfig.json` a propósito.
+
+## Storage
+
+Bucket `report-photos`, público para lectura. Subir exige cuenta no anónima y
+solo dentro de la carpeta `{auth.uid()}/`. Las fotos se comprimen en el
+navegador a máx 1280 px, JPEG 0.8, antes de subirse.

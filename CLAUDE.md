@@ -1,0 +1,77 @@
+# FixThis
+
+## Producto
+
+App web **mobile-first** para reportar problemas de calle (baches, fugas,
+luminarias, basura). Tomas foto → se guarda con tu ubicación → aparece en un
+mapa compartido en tiempo real. Los vecinos apoyan reportes (+1) y cada reporte
+muestra **cuántos días lleva sin arreglarse**.
+
+Se juega como un juego de exploración de mapa: eres una persona de cuadrilla de
+obra que recorre la ciudad cazando problemas para que se arreglen. Mecánica
+**100% original** — no se referencia ni se usa nada de marcas de juegos existentes.
+
+Idioma de toda la UI: **español de México**.
+
+## Stack
+
+- Next.js 16 (App Router) + TypeScript
+- Tailwind CSS v4 (tokens en `app/globals.css` con `@theme`, sin `tailwind.config.js`)
+- Componentes propios estilo shadcn/ui en `components/ui/` (cva + `cn()`)
+- `motion` (framer-motion) para animación, `canvas-confetti` para celebraciones
+- `react-leaflet` + `leaflet`, tiles **CARTO dark** (sin API key)
+- Supabase: Postgres, Auth anónima, Storage, Realtime
+- Deploy en Vercel
+
+## Supabase
+
+Proyecto: **Radar Civil** (`ohvgvgvghdaipilotlvj`). **No tocar ningún otro proyecto.**
+
+- `lib/supabase/client.ts` — cliente de browser
+- `lib/supabase/server.ts` — cliente de server (App Router, cookies)
+- `lib/supabase/ensure-session.ts` — inicia sesión **anónima** si no hay sesión
+
+Variables (en `.env.local`, nunca commiteadas):
+
+```
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+```
+
+La publishable key es pública por diseño; la seguridad real vive en **RLS**.
+La `service_role` / `secret` key **jamás** entra al repo ni a código de cliente.
+
+## Reglas
+
+1. **`DESIGN.md` manda.** Cualquier UI nueva sigue la paleta, tipografía,
+   motivos, movimiento y voz de ese documento. Si no se parece a "obra en la
+   ciudad + videojuego", está mal.
+2. **Commit + push por cada cambio.** Se trabaja directo en `main`; cada paso
+   terminado se commitea y se empuja. Cada push despliega solo en Vercel.
+3. **Mobile-first real**: 390×844, acciones abajo, táctiles de 48px,
+   safe-area insets, nada que dependa de `hover`.
+4. **Ninguna acción en silencio**: toda acción del usuario da feedback visible
+   (+XP, confeti, háptica, animación).
+5. **`prefers-reduced-motion` se respeta siempre.**
+6. **Nada de secretos en el repo.** `.env*` está en `.gitignore`
+   (`.env.example` sí se commitea, vacío).
+7. Repo **público** en la cuenta personal `felipeflota` — nunca en una organización.
+
+## Estructura
+
+```
+app/            rutas (App Router)
+components/     componentes de producto
+components/ui/  primitivos estilo shadcn
+lib/            supabase, gamificación, utilidades
+public/         ícono, OG, estáticos
+DESIGN.md       sistema de diseño (de lectura obligatoria)
+```
+
+## Comandos
+
+```bash
+npm run dev     # local
+npm run build   # build de producción
+npm run lint
+```

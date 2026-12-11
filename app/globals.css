@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
+@theme {
+  /* Paleta FixThis — ver DESIGN.md */
+  --color-asfalto: #111214;
+  --color-superficie: #1c1e22;
+  --color-senal: #ffd60a;
+  --color-chaleco: #ff6b1a;
+  --color-urgente: #ff3b30;
+  --color-resuelto: #2ee59d;
+  --color-texto: #f5f5f0;
+  --color-secundario: #8a8f98;
+
+  --font-display: var(--font-archivo-black), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-obra: 20px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--color-asfalto);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos tipo letrero de obra */
+.titulo {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Franjas de precaución amarillo/negro a 45° */
+.hazard {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-senal) 0px,
+    var(--color-senal) 10px,
+    #111214 10px,
+    #111214 20px
+  );
+}
+
+/* Separador de carril: línea punteada */
+.lane {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-secundario) 0px,
+    var(--color-secundario) 14px,
+    transparent 14px,
+    transparent 26px
+  );
+  height: 2px;
+  opacity: 0.35;
+}
+
+/* Botón de máquina: relieve sólido que se hunde al presionar */
+.boton-maquina {
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.55);
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+.boton-maquina:active {
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
+  transform: translateY(3px);
+}
+
+/* Safe areas */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+}
+
+/* Leaflet sobre asfalto */
+.leaflet-container {
+  background: var(--color-asfalto);
+  font-family: var(--font-sans);
+}
+.leaflet-control-attribution {
+  background: rgb(17 18 20 / 0.75) !important;
+  color: var(--color-secundario) !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: var(--color-secundario) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Avatar del jugador sobre el mapa */
+.fixthis-avatar {
+  position: relative;
+  height: 56px;
+  width: 56px;
+}
+.fixthis-avatar__art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.6));
+}
+.fixthis-avatar__halo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 22px;
+  width: 44px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 214 10 / 0.55) 0%,
+    rgb(255 214 10 / 0) 70%
+  );
+  animation: halo-pulso 2.4s ease-in-out infinite;
+}
+@keyframes halo-pulso {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.25);
+    opacity: 1;
+  }
 }

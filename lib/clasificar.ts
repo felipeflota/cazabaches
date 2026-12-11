@@ -31,7 +31,7 @@ export async function clasificarFoto(
     );
 
     if (error || !data) {
-      console.error("[fixthis] classify-report falló:", error?.message);
+      console.error("[cazabaches] classify-report falló:", error?.message);
       return { estado: "manual" };
     }
     if (!data.valid) {
@@ -52,7 +52,7 @@ export async function clasificarFoto(
   try {
     return await Promise.race([llamada, limite]);
   } catch (e) {
-    console.error("[fixthis] classify-report no respondió:", e);
+    console.error("[cazabaches] classify-report no respondió:", e);
     return { estado: "manual" };
   }
 }

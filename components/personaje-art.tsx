@@ -1,7 +1,7 @@
 import type { PersonajeId } from "@/lib/personajes";
 
 /**
- * Ilustraciones originales de los personajes de FixThis.
+ * Ilustraciones originales de los personajes de Cazabaches.
  * Estilo plano, amigable: casco amarillo, chaleco reflejante, herramienta en mano.
  */
 

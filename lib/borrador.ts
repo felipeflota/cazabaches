@@ -16,14 +16,14 @@ export type Borrador = {
   porIA: boolean;
 };
 
-const CLAVE = "fixthis:borrador";
+const CLAVE = "cazabaches:borrador";
 
 export function guardarBorrador(b: Borrador) {
   try {
     sessionStorage.setItem(CLAVE, JSON.stringify(b));
   } catch (e) {
     // Una foto grande puede llenar sessionStorage; el borrador vive en memoria igual.
-    console.warn("[fixthis] no se pudo guardar el borrador:", e);
+    console.warn("[cazabaches] no se pudo guardar el borrador:", e);
   }
 }
 

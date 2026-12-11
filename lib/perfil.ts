@@ -34,7 +34,7 @@ export async function asegurarPerfil(
     .single();
 
   if (error) {
-    console.error("[fixthis] no se pudo crear el perfil:", error.message);
+    console.error("[cazabaches] no se pudo crear el perfil:", error.message);
     return null;
   }
   return nuevo as Perfil;
@@ -55,7 +55,7 @@ export async function sumarXpPorReporte(): Promise<Perfil | null> {
   const supabase = createClient();
   const { data, error } = await supabase.rpc("sumar_xp_por_reporte");
   if (error) {
-    console.error("[fixthis] no se pudo sumar XP:", error.message);
+    console.error("[cazabaches] no se pudo sumar XP:", error.message);
     return null;
   }
   return (data as Perfil) ?? null;

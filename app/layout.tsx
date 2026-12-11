@@ -19,12 +19,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FixThis — Caza los problemas de tu calle",
+  title: "Cazabaches — Caza los problemas de tu calle",
   description:
     "Toma una foto, márcalo en el mapa y haz que lo arreglen. Sube de nivel cada que tu ciudad mejora.",
-  applicationName: "FixThis",
+  applicationName: "Cazabaches",
   openGraph: {
-    title: "FixThis — Caza los problemas de tu calle",
+    title: "Cazabaches — Caza los problemas de tu calle",
     description:
       "Toma una foto, márcalo en el mapa y haz que lo arreglen. Sube de nivel cada que tu ciudad mejora.",
     type: "website",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "FixThis — Caza los problemas de tu calle",
+    title: "Cazabaches — Caza los problemas de tu calle",
     description:
       "Toma una foto, márcalo en el mapa y haz que lo arreglen. Sube de nivel cada que tu ciudad mejora.",
   },

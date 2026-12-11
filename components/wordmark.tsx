@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-/** FIXTHIS en Archivo Black; "THIS" subrayado por franjas de precaución. */
+/** CAZABACHES en Archivo Black; "BACHES" subrayado por franjas de precaución. */
 export function Wordmark({
   className,
   animado = false,
@@ -16,9 +16,9 @@ export function Wordmark({
 
   return (
     <div className={cn("inline-flex items-end", className)}>
-      <span className="titulo leading-none">FIX</span>
+      <span className="titulo leading-none">CAZA</span>
       <span className="relative inline-block">
-        <span className="titulo leading-none">THIS</span>
+        <span className="titulo leading-none">BACHES</span>
         <motion.span
           aria-hidden
           className="hazard absolute -bottom-[0.18em] left-0 h-[0.16em] w-full rounded-full"

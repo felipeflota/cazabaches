@@ -34,7 +34,7 @@ export function useReportes(centro: Coord | null) {
         .limit(500);
 
       if (error) {
-        console.error("[fixthis] no se pudieron cargar los reportes:", error.message);
+        console.error("[cazabaches] no se pudieron cargar los reportes:", error.message);
         return;
       }
       if (vivo && data) setReportes(data as Reporte[]);

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta FixThis — ver DESIGN.md */
+  /* Paleta Cazabaches — ver DESIGN.md */
   --color-asfalto: #111214;
   --color-superficie: #1c1e22;
   --color-senal: #ffd60a;
@@ -117,18 +117,18 @@ body {
 }
 
 /* Avatar del jugador sobre el mapa */
-.fixthis-avatar {
+.cazabaches-avatar {
   position: relative;
   height: 56px;
   width: 56px;
 }
-.fixthis-avatar__art {
+.cazabaches-avatar__art {
   position: absolute;
   inset: 0;
   z-index: 2;
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.6));
 }
-.fixthis-avatar__halo {
+.cazabaches-avatar__halo {
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -216,7 +216,7 @@ body {
   .pin--cae {
     animation: none;
   }
-  .fixthis-avatar__halo {
+  .cazabaches-avatar__halo {
     animation: none;
   }
 }

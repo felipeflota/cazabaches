@@ -23,7 +23,7 @@ export function ensureSession(): Promise<Session | null> {
     const { data: anon, error } = await supabase.auth.signInAnonymously();
     if (error) {
       if (error.code !== "anonymous_provider_disabled") {
-        console.warn("[fixthis] sin sesión anónima:", error.message);
+        console.warn("[cazabaches] sin sesión anónima:", error.message);
       }
       enCurso = null;
       return null;

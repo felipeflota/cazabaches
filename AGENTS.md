@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## FixThis
+## Cazabaches
 
 Las reglas de este repo viven en **`CLAUDE.md`** (producto, stack, convenciones) y
 **`DESIGN.md`** (sistema de diseño, de lectura obligatoria antes de tocar UI).

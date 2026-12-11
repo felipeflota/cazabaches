@@ -65,7 +65,7 @@ export function HojaLogin({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Entrar a FixThis"
+            aria-label="Entrar a Cazabaches"
             className="fixed inset-x-0 bottom-0 z-[950] mx-auto w-full max-w-[430px] overflow-hidden rounded-t-[20px] bg-superficie pb-safe"
             initial={reducido ? { opacity: 0 } : { y: "100%" }}
             animate={reducido ? { opacity: 1 } : { y: 0 }}

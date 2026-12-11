@@ -23,9 +23,9 @@ function iconoAvatar(id: PersonajeId) {
   const svg = renderToStaticMarkup(<PersonajeArt id={id} className="h-full w-full" />);
   return L.divIcon({
     className: "",
-    html: `<div class="fixthis-avatar">
-             <div class="fixthis-avatar__halo"></div>
-             <div class="fixthis-avatar__art">${svg}</div>
+    html: `<div class="cazabaches-avatar">
+             <div class="cazabaches-avatar__halo"></div>
+             <div class="cazabaches-avatar__art">${svg}</div>
            </div>`,
     iconSize: [56, 56],
     iconAnchor: [28, 50],

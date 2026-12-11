@@ -19,7 +19,7 @@ export const PERSONAJES: Personaje[] = [
   },
 ];
 
-const CLAVE = "fixthis:personaje";
+const CLAVE = "cazabaches:personaje";
 
 export function leerPersonaje(): PersonajeId | null {
   if (typeof window === "undefined") return null;

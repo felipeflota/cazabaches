@@ -1,4 +1,4 @@
-# FixThis — Sistema de diseño
+# Cazabaches — Sistema de diseño
 
 > Regla de oro: **todo lo que se construya en este repo sigue este documento.**
 > Si algo no está aquí, se decide con el criterio "¿se siente obra en la ciudad + videojuego?".
@@ -102,12 +102,12 @@ Corta, imperativa, con humor. Español de México.
 
 ## 9. Marca
 
-- **Wordmark**: `FIXTHIS` en Archivo Black, mayúsculas. `THIS` lleva debajo una
+- **Wordmark**: `CAZABACHES` en Archivo Black, mayúsculas. `BACHES` lleva debajo una
   franja de precaución amarillo/negro como subrayado.
 - **Ícono / favicon**: cuadrado redondeado amarillo señal con un pin negro y un
   `!` dentro del pin. SVG, sin degradados.
 - **Metadatos**:
-  - title: `FixThis — Caza los problemas de tu calle`
+  - title: `Cazabaches — Caza los problemas de tu calle`
   - description: `Toma una foto, márcalo en el mapa y haz que lo arreglen. Sube de nivel cada que tu ciudad mejora.`
   - Open Graph con el mismo look (asfalto + wordmark + franjas).
 

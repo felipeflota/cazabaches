@@ -8,7 +8,7 @@ export type Nivel = {
 
 export const NIVELES: Nivel[] = [
   { nivel: 1, titulo: "Aprendiz de Obra", xpMinimo: 0 },
-  { nivel: 2, titulo: "Cazabaches", xpMinimo: 100 },
+  { nivel: 2, titulo: "Ojo Vigilante", xpMinimo: 100 },
   { nivel: 3, titulo: "Jefa/Jefe de Cuadrilla", xpMinimo: 350 },
   { nivel: 4, titulo: "Leyenda Urbana", xpMinimo: 800 },
 ];

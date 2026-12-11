@@ -146,3 +146,69 @@ body {
     opacity: 1;
   }
 }
+
+/* ---- Pins de reporte ---- */
+.pin {
+  position: relative;
+  height: 44px;
+  width: 36px;
+  transition: opacity 300ms ease, filter 300ms ease;
+}
+.pin__art {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.65));
+}
+/* Fuera del alcance del radar: siguen ahí, pero apagados. */
+.pin--fuera {
+  opacity: 0.45;
+  filter: saturate(0.5);
+}
+.pin__pulso {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  height: 26px;
+  width: 26px;
+  margin-left: -13px;
+  border-radius: 9999px;
+  border: 2px solid var(--pin-color, #ffd60a);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Ping: cuando la línea del radar pasa encima. */
+.pin--ping .pin__pulso {
+  animation: pin-ping 700ms ease-out;
+}
+.pin--ping .pin__art {
+  animation: pin-brillo 700ms ease-out;
+}
+@keyframes pin-ping {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes pin-brillo {
+  0% { filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.65)) brightness(2.2); }
+  100% { filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.65)) brightness(1); }
+}
+/* Reporte nuevo por Realtime: cae del cielo y rebota. */
+.pin--cae {
+  animation: pin-cae 760ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pin-cae {
+  0%   { transform: translateY(-220px) scale(0.8); opacity: 0; }
+  60%  { transform: translateY(0) scale(1.12); opacity: 1; }
+  80%  { transform: translateY(-8px) scale(0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin--ping .pin__pulso,
+  .pin--ping .pin__art,
+  .pin--cae {
+    animation: none;
+  }
+  .fixthis-avatar__halo {
+    animation: none;
+  }
+}

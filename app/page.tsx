@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import { Onboarding } from "@/components/onboarding";
+import { PermisoUbicacion } from "@/components/permiso-ubicacion";
 import { Home } from "@/components/home";
+import { useUbicacion } from "@/lib/use-ubicacion";
+import { BARRANCA } from "@/lib/geo";
 import {
   guardarPersonaje,
   leerPersonaje,
@@ -13,6 +16,7 @@ import {
 export default function Page() {
   const [personaje, setPersonaje] = useState<PersonajeId | null>(null);
   const [listo, setListo] = useState(false);
+  const { estado, coord, pedir, rechazar } = useUbicacion();
 
   useEffect(() => {
     setPersonaje(leerPersonaje());
@@ -22,9 +26,7 @@ export default function Page() {
   function elegir(id: PersonajeId) {
     guardarPersonaje(id);
     setPersonaje(id);
-
-    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reducido) {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       confetti({
         particleCount: 90,
         spread: 70,
@@ -35,12 +37,29 @@ export default function Page() {
     }
   }
 
-  // Evita el parpadeo entre onboarding y home antes de leer localStorage.
   if (!listo) return <div className="h-dvh w-full bg-asfalto" />;
 
-  return personaje ? (
-    <Home personaje={personaje} />
-  ) : (
-    <Onboarding onListo={elegir} />
+  // 1. Elige personaje
+  if (!personaje) return <Onboarding onListo={elegir} />;
+
+  // 2. Pide la ubicación (si la niega, seguimos con la CDMX de todos modos)
+  if (estado === "inicial" || estado === "pidiendo") {
+    return (
+      <PermisoUbicacion
+        personaje={personaje}
+        cargando={estado === "pidiendo"}
+        onAceptar={pedir}
+        onSaltar={rechazar}
+      />
+    );
+  }
+
+  // 3. El radar
+  return (
+    <Home
+      personaje={personaje}
+      centro={coord ?? BARRANCA}
+      ubicacionReal={estado === "activa" && coord !== null}
+    />
   );
 }

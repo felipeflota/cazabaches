@@ -22,7 +22,7 @@ import {
 import { useUbicacion } from "@/lib/use-ubicacion";
 import { useSesion } from "@/lib/use-sesion";
 import { BARRANCA, type Coord } from "@/lib/geo";
-import { ETIQUETA_CATEGORIA } from "@/lib/reportes";
+import { ETIQUETA_CATEGORIA, nombreBache } from "@/lib/reportes";
 import { XP } from "@/lib/gamificacion";
 import { leerPersonaje, type PersonajeId } from "@/lib/personajes";
 import type { Perfil } from "@/lib/perfil";
@@ -281,7 +281,9 @@ export default function Reportar() {
                 <label htmlFor="cat" className="text-[11px] text-secundario">Categoría</label>
                 <select id="cat" value={categoria} onChange={(e) => setCategoria(e.target.value)} className={campo}>
                   {CATEGORIAS.map((c) => (
-                    <option key={c} value={c}>{ETIQUETA_CATEGORIA[c] ?? "Otro"}</option>
+                    <option key={c} value={c}>
+                      {c === "bache" ? nombreBache(gravedad) : (ETIQUETA_CATEGORIA[c] ?? "Otro")}
+                    </option>
                   ))}
                 </select>
               </Revela>

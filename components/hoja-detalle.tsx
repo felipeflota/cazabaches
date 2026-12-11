@@ -3,9 +3,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Boton } from "@/components/ui/boton";
 import {
-  ETIQUETA_CATEGORIA,
   ETIQUETA_ESTADO,
   colorGravedad,
+  etiquetaCategoria,
   type Reporte,
 } from "@/lib/reportes";
 import { diasEsperando } from "@/lib/gamificacion";
@@ -92,7 +92,7 @@ export function HojaDetalle({
                   className="rounded-full px-2.5 py-1 font-mono text-[11px] font-bold text-asfalto"
                   style={{ background: color }}
                 >
-                  {ETIQUETA_CATEGORIA[reporte.category] ?? reporte.category}
+                  {etiquetaCategoria(reporte)}
                 </span>
                 <span className="font-mono text-[11px] text-secundario">
                   {ETIQUETA_ESTADO[reporte.status]}

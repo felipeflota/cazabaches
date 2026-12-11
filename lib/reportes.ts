@@ -49,3 +49,16 @@ export const ETIQUETA_ESTADO: Record<Reporte["status"], string> = {
 };
 
 export const coordDe = (r: Reporte): Coord => ({ lat: r.lat, lng: r.lng });
+
+/** Un bache no es un bache: según su gravedad tiene nombre propio. */
+export function nombreBache(severity: number) {
+  if (severity >= 5) return "Cráter";
+  if (severity >= 3) return "Pozo";
+  return "Bachecín";
+}
+
+/** Etiqueta que ve el usuario. Los baches usan su nombre por gravedad. */
+export function etiquetaCategoria(r: Pick<Reporte, "category" | "severity">) {
+  if (r.category === "bache") return nombreBache(r.severity);
+  return ETIQUETA_CATEGORIA[r.category] ?? "Otro";
+}

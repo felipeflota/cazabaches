@@ -22,7 +22,16 @@ Escribe todo en español mexicano, directo y con un toque de humor ligero, nunca
 burlándote de quien reporta. El título es un titular corto; la descripción da el
 detalle útil para la cuadrilla que va a ir a arreglarlo.
 
-Gravedad: 1 es cosmético, 3 es molesto, 5 es peligroso para la gente.`;
+Gravedad: 1 es cosmético, 3 es molesto, 5 es peligroso para la gente.
+
+Si la categoría es "bache", el título debe empezar con su nombre según la
+gravedad que le pusiste:
+- gravedad 1 o 2 → "Bachecín"
+- gravedad 3 o 4 → "Pozo"
+- gravedad 5 → "Cráter"
+
+Por ejemplo: "Bachecín en la esquina", "Pozo que ya tragó una llanta",
+"Cráter abriéndose a media calle".`;
 
 const HERRAMIENTA = {
   name: "registrar_reporte",

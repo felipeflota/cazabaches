@@ -13,7 +13,7 @@ import { salir } from "@/lib/auth";
 import { useReportes } from "@/lib/use-reportes";
 import { RADIO_RADAR, coordDe, type Reporte } from "@/lib/reportes";
 import { distancia, type Coord } from "@/lib/geo";
-import type { PersonajeId } from "@/lib/personajes";
+import { olvidarPersonaje, type PersonajeId } from "@/lib/personajes";
 import { haptic } from "@/lib/utils";
 
 export function Home({
@@ -55,7 +55,18 @@ export function Home({
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-[650] flex flex-col gap-3 px-4 pt-safe">
         <div className="flex items-center justify-between pt-1">
-          <Wordmark className="text-2xl text-texto" />
+          <button
+            type="button"
+            onClick={() => {
+              haptic();
+              olvidarPersonaje();
+              window.location.assign("/");
+            }}
+            aria-label="Volver al inicio y cambiar de personaje"
+            className="pointer-events-auto"
+          >
+            <Wordmark className="text-2xl text-texto" />
+          </button>
           <span className="font-mono text-[11px] text-secundario">
             {ubicacionReal ? "EN VIVO" : "CDMX"}
           </span>

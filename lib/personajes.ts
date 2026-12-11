@@ -30,3 +30,8 @@ export function leerPersonaje(): PersonajeId | null {
 export function guardarPersonaje(id: PersonajeId) {
   window.localStorage.setItem(CLAVE, id);
 }
+
+/** Volver al inicio: olvida el personaje y vuelve a salir el onboarding. */
+export function olvidarPersonaje() {
+  window.localStorage.removeItem(CLAVE);
+}

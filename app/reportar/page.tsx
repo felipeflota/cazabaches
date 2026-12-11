@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import confetti from "canvas-confetti";
 import { Boton } from "@/components/ui/boton";
@@ -67,7 +65,6 @@ function XpFlotante({ cantidad }: { cantidad: number }) {
 }
 
 export default function Reportar() {
-  const router = useRouter();
   const [paso, setPaso] = useState<Paso>("foto");
   const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [personaje, setPersonaje] = useState<PersonajeId>("ingeniera");
@@ -202,9 +199,9 @@ export default function Reportar() {
   return (
     <main className="flex h-dvh w-full flex-col pt-safe pb-safe">
       <header className="flex items-center justify-between px-5 pt-3 pb-2">
-        <Link href="/" className="font-mono text-sm text-secundario" aria-label="Volver al radar">
+        <a href="/" className="font-mono text-sm text-secundario" aria-label="Volver al radar">
           ← Radar
-        </Link>
+        </a>
         <h1 className="titulo text-lg text-texto">Nuevo reporte</h1>
         <span className="w-14" />
       </header>
@@ -360,7 +357,7 @@ export default function Reportar() {
                 <BarraXp personaje={personaje} xp={perfilNuevo?.xp ?? XP.reportar} />
               </div>
 
-              <Boton className="w-full" onClick={() => router.push("/")}>
+              <Boton className="w-full" onClick={() => window.location.assign("/")}>
                 Volver al radar
               </Boton>
             </motion.div>

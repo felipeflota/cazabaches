@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<h1>FIXTHIS</h1>
 
-## Getting Started
+**Caza los problemas de tu calle.**
 
-First, run the development server:
+Toma una foto de un bache, una fuga, un foco fundido o un tiradero. Se guarda con
+tu ubicación y cae como pin en un mapa compartido en tiempo real. Los vecinos lo
+apoyan (+1) y cada reporte lleva la cuenta de **cuántos días lleva sin arreglarse**.
+
+Se juega como un juego de exploración de mapa: eres parte de una cuadrilla de obra
+que sale a recorrer la ciudad cazando problemas para que se arreglen.
+
+🔗 **[fixthis-green.vercel.app](https://fixthis-green.vercel.app)**
+
+## Estado
+
+Esqueleto visual completo: onboarding, elección de personaje, mapa y barra de XP.
+El flujo de cámara y la persistencia de reportes están en obra.
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind v4 · motion · canvas-confetti ·
+react-leaflet con tiles CARTO dark · Supabase (Postgres, Auth anónima, Storage,
+Realtime) · Vercel
+
+## Correr en local
 
 ```bash
+npm install
+cp .env.example .env.local   # pega tu URL y publishable key de Supabase
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Documentación del repo
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **[`DESIGN.md`](./DESIGN.md)** — sistema de diseño. Lectura obligatoria antes de tocar UI.
+- **[`CLAUDE.md`](./CLAUDE.md)** — producto, stack, convenciones y reglas de trabajo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Licencia
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

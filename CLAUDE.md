@@ -75,3 +75,12 @@ npm run dev     # local
 npm run build   # build de producción
 npm run lint
 ```
+
+## Decisiones de producto
+
+- **Reportar exige cuenta.** Las sesiones anónimas sirven para *ver* el radar,
+  no para insertar. La política RLS de `reports` ya lo refleja; falta construir
+  el registro y conectarlo al flujo de `/reportar` (tarea posterior).
+- **Mapa base: OpenStreetMap sin API key.** El look oscuro sale de un filtro CSS
+  sobre `.leaflet-tile-pane` únicamente — nunca sobre el contenedor del mapa, o
+  se teñirían los pins, el personaje y el radar.

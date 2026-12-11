@@ -85,6 +85,14 @@ body {
 }
 
 /* Leaflet sobre asfalto */
+
+/* Oscurecer SOLO las calles. Los pins viven en .leaflet-marker-pane y el
+   radar es un canvas hermano del pane, así que conservan su color. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9)
+    saturate(0.5);
+}
+
 .leaflet-container {
   background: var(--color-asfalto);
   font-family: var(--font-sans);

@@ -243,10 +243,12 @@ export default function Mapa({
       className="h-full w-full"
       scrollWheelZoom={false}
     >
+      {/* OSM sin API key. El tono oscuro lo pone un filtro CSS sobre el
+          pane de tiles, para no teñir pins, personaje ni radar. */}
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        maxZoom={20}
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution="&copy; OpenStreetMap contributors"
+        maxZoom={19}
       />
       <Escena
         personaje={personaje}
